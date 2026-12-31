@@ -1,4 +1,4 @@
-package org.example.fastfetch.model;
+package com.evilboi.fastjavafetch.model;
 
 import java.util.List;
 

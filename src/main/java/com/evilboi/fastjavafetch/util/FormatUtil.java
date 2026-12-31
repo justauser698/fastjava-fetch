@@ -1,4 +1,4 @@
-package org.example.fastfetch.util;
+package com.evilboi.fastjavafetch.util;
 
 import java.io.BufferedReader;
 import java.io.InputStreamReader;
@@ -20,7 +20,7 @@ public final class FormatUtil {
     private FormatUtil() {
     }
 
-    public static String formatBytes(long bytes) {
+    public static String formatBytes(final long bytes) {
         if (bytes < 0) {
             return "0 B";
         }
@@ -36,15 +36,15 @@ public final class FormatUtil {
         return bytes + " B";
     }
 
-    public static String formatUptime(long uptimeSeconds) {
+    public static String formatUptime(final long uptimeSeconds) {
         if (uptimeSeconds < 0) {
             return "unknown";
         }
-        long days = uptimeSeconds / 86_400;
-        long hours = (uptimeSeconds % 86_400) / 3_600;
-        long mins = (uptimeSeconds % 3_600) / 60;
+        final long days = uptimeSeconds / 86_400;
+        final long hours = (uptimeSeconds % 86_400) / 3_600;
+        final long mins = (uptimeSeconds % 3_600) / 60;
 
-        List<String> parts = new ArrayList<>(3);
+        final List<String> parts = new ArrayList<>(3);
         if (days > 0) {
             parts.add(days + (days == 1 ? " day" : " days"));
         }
@@ -57,14 +57,14 @@ public final class FormatUtil {
         return String.join(", ", parts);
     }
 
-    public static String formatFrequencyGHz(long hz) {
+    public static String formatFrequencyGHz(final long hz) {
         if (hz <= 0) {
             return "";
         }
         return String.format(Locale.US, "%.2f GHz", hz / 1_000_000_000.0);
     }
 
-    public static int calculatePercent(long used, long total) {
+    public static int calculatePercent(final long used, final long total) {
         if (total <= 0) {
             return 0;
         }
@@ -74,17 +74,17 @@ public final class FormatUtil {
     /**
      * Runs a command with a short timeout and returns stdout lines, or an empty list on any error/timeout.
      */
-    public static List<String> runCommand(long timeoutMillis, String... command) {
+    public static List<String> runCommand(final long timeoutMillis, final String... command) {
         Process process = null;
         try {
-            ProcessBuilder pb = new ProcessBuilder(command);
+            final ProcessBuilder pb = new ProcessBuilder(command);
             pb.redirectErrorStream(true);
             process = pb.start();
-            List<String> lines = new ArrayList<>();
-            try (BufferedReader reader = new BufferedReader(
+            final List<String> lines = new ArrayList<>();
+            try (final BufferedReader reader = new BufferedReader(
                     new InputStreamReader(process.getInputStream(), StandardCharsets.UTF_8))) {
                 String line;
-                long deadline = System.nanoTime() + TimeUnit.MILLISECONDS.toNanos(timeoutMillis);
+                final long deadline = System.nanoTime() + TimeUnit.MILLISECONDS.toNanos(timeoutMillis);
                 while (System.nanoTime() < deadline && (line = reader.readLine()) != null) {
                     lines.add(line);
                     if (lines.size() > 5000) {
@@ -97,7 +97,7 @@ public final class FormatUtil {
                 return List.of();
             }
             return lines;
-        } catch (Exception ignored) {
+        } catch (final Exception ignored) {
             if (process != null) {
                 process.destroyForcibly();
             }

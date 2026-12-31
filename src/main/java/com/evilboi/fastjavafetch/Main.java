@@ -1,12 +1,12 @@
-package org.example.fastfetch;
+package com.evilboi.fastjavafetch;
 
-import org.example.fastfetch.collector.SystemCollector;
-import org.example.fastfetch.logo.LogoRegistry;
-import org.example.fastfetch.model.Logo;
-import org.example.fastfetch.render.Ansi;
-import org.example.fastfetch.render.FastFetchRenderer;
-import org.example.fastfetch.render.FastFetchRenderer.Style;
-import org.example.fastfetch.util.WindowsConsole;
+import com.evilboi.fastjavafetch.collector.SystemCollector;
+import com.evilboi.fastjavafetch.logo.LogoRegistry;
+import com.evilboi.fastjavafetch.model.Logo;
+import com.evilboi.fastjavafetch.render.Ansi;
+import com.evilboi.fastjavafetch.render.FastFetchRenderer;
+import com.evilboi.fastjavafetch.render.FastFetchRenderer.Style;
+import com.evilboi.fastjavafetch.util.WindowsConsole;
 
 import java.io.IOException;
 import java.io.InputStream;
@@ -19,7 +19,6 @@ import java.util.Properties;
  * inspired by fastfetch.
  */
 public final class Main {
-
     private record Options(
             String logoId,
             boolean noColor,
@@ -27,12 +26,15 @@ public final class Main {
             boolean showBars,
             boolean showPalette,
             boolean showHelp,
-            boolean listLogos
+            boolean listLogos,
+            boolean listAllEthernets,
+            boolean listVirtualDisks,
+            boolean listVirtualGpus
     ) {
     }
 
-    public static void main(String[] args) {
-        Options options = parseArgs(args);
+    static void main(final String[] args) {
+        final Options options = parseArgs(args);
 
         if (options.showHelp()) {
             printHelp();
@@ -41,7 +43,7 @@ public final class Main {
 
         if (options.listLogos()) {
             System.out.println("Available logos:");
-            for (Logo logo : LogoRegistry.list()) {
+            for (final Logo logo : LogoRegistry.list()) {
                 System.out.printf("  %-10s %s%n", logo.id(), logo.displayName());
             }
             System.out.printf("  %-10s %s%n", "auto", "Auto-detect OS/distro (default)");
@@ -52,15 +54,19 @@ public final class Main {
         WindowsConsole.enableAnsiAndUtf8();
         try {
             System.setOut(new PrintStream(System.out, true, StandardCharsets.UTF_8));
-        } catch (Throwable ignored) {
+        } catch (final Throwable ignored) {
         }
 
-        boolean useColor = !options.noColor() && System.getenv("NO_COLOR") == null;
-        Ansi ansi = new Ansi(useColor);
+        final boolean useColor = !options.noColor() && System.getenv("NO_COLOR") == null;
+        final Ansi ansi = new Ansi(useColor);
 
-        Logo logo = LogoRegistry.get(options.logoId());
-        SystemCollector.CollectedSystem system = new SystemCollector().collect();
-        FastFetchRenderer renderer = new FastFetchRenderer(
+        final Logo logo = LogoRegistry.get(options.logoId());
+        final SystemCollector.CollectedSystem system = new SystemCollector().collect(
+                options.listAllEthernets(),
+                options.listVirtualDisks(),
+                options.listVirtualGpus()
+        );
+        final FastFetchRenderer renderer = new FastFetchRenderer(
                 ansi,
                 options.style(),
                 options.showBars(),
@@ -70,7 +76,7 @@ public final class Main {
         System.out.print(renderer.render(logo, system));
     }
 
-    private static Options parseArgs(String[] args) {
+    private static Options parseArgs(final String[] args) {
         String logoId = "auto";
         boolean noColor = false;
         Style style = loadDefaultStyle();
@@ -78,14 +84,20 @@ public final class Main {
         boolean showPalette = true;
         boolean showHelp = false;
         boolean listLogos = false;
+        boolean listAllEthernets = false;
+        boolean listVirtualDisks = false;
+        boolean listVirtualGpus = false;
 
         for (int i = 0; i < args.length; i++) {
-            String arg = args[i];
+            final String arg = args[i];
             switch (arg) {
                 case "-h", "--help" -> showHelp = true;
                 case "--list-logos" -> listLogos = true;
                 case "--no-color" -> noColor = true;
                 case "--no-palette" -> showPalette = false;
+                case "--list-all-ethernets" -> listAllEthernets = true;
+                case "--list-virtual-disks" -> listVirtualDisks = true;
+                case "--list-virtual-gpus" -> listVirtualGpus = true;
                 case "--bars" -> showBars = true;
                 case "--boxed" -> style = Style.BOXED;
                 case "--classic" -> style = Style.CLASSIC;
@@ -96,7 +108,7 @@ public final class Main {
                 }
                 case "-s", "--style" -> {
                     if (i + 1 < args.length) {
-                        String val = args[++i].toLowerCase();
+                        final String val = args[++i].toLowerCase();
                         style = val.equals("boxed") ? Style.BOXED : Style.CLASSIC;
                     }
                 }
@@ -104,27 +116,27 @@ public final class Main {
                     if (arg.startsWith("--logo=")) {
                         logoId = arg.substring("--logo=".length());
                     } else if (arg.startsWith("--style=")) {
-                        String val = arg.substring("--style=".length()).toLowerCase();
+                        final String val = arg.substring("--style=".length()).toLowerCase();
                         style = val.equals("boxed") ? Style.BOXED : Style.CLASSIC;
                     }
                 }
             }
         }
 
-        return new Options(logoId, noColor, style, showBars, showPalette, showHelp, listLogos);
+        return new Options(logoId, noColor, style, showBars, showPalette, showHelp, listLogos, listAllEthernets, listVirtualDisks, listVirtualGpus);
     }
 
     private static Style loadDefaultStyle() {
-        try (InputStream in = Main.class.getResourceAsStream("/fastfetch.properties")) {
+        try (final InputStream in = Main.class.getResourceAsStream("/fastfetch.properties")) {
             if (in != null) {
-                Properties props = new Properties();
+                final Properties props = new Properties();
                 props.load(in);
-                String val = props.getProperty("default.style", "classic").trim().toLowerCase();
+                final String val = props.getProperty("default.style", "classic").trim().toLowerCase();
                 if (val.equals("boxed")) {
                     return Style.BOXED;
                 }
             }
-        } catch (IOException ignored) {
+        } catch (final IOException ignored) {
         }
         return Style.CLASSIC;
     }
@@ -137,7 +149,7 @@ public final class Main {
                   java -jar fastjava-fetch.jar [options]
 
                 Options:
-                  -l, --logo <name>       Select logo: auto, windows, arch, ubuntu, debian, fedora, linux, none
+                  -l, --logo <name>       Select logo: auto, windows, windows10, windows7, arch, ubuntu, mint, debian, fedora, linux, none
                   -s, --style <style>     Output style: classic (default), boxed
                   --boxed                 Shortcut for --style boxed
                   --classic               Shortcut for --style classic
@@ -145,6 +157,9 @@ public final class Main {
                   --no-color              Disable ANSI colors
                   --no-palette            Hide the 16-color palette blocks at the bottom
                   --list-logos            List all built-in ASCII logos
+                  --list-all-ethernets    Show all network interfaces including virtual adapters
+                  --list-virtual-disks    Show virtual and container disks (hidden by default)
+                  --list-virtual-gpus     Show virtual and software GPUs (hidden by default)
                   -h, --help              Show this help message
                 """);
     }

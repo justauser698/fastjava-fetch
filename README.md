@@ -15,7 +15,7 @@
 
 ## Features
 
-- **OS & Distro ASCII Logos** — Auto-detects Windows and popular Linux distributions (`arch`, `ubuntu`, `debian`, `fedora`, generic `linux`) with brand ANSI colors.
+- **OS & Distro ASCII Logos** — Auto-detects Windows and popular Linux distributions (`arch`, `ubuntu`, `mint`, `debian`, `fedora`, generic `linux`) with brand ANSI colors.
 - **Two Output Styles**
   - `classic` *(default)* — `user@host`, dashed underline, bold colored keys, color-coded percentages, and the 16-color terminal palette blocks.
   - `boxed` — Grouped box-drawing sections (`┌─`, `├─`, `└─`) with mini usage bars (`■`/`·`).
@@ -151,7 +151,7 @@ java -jar target/fastjava-fetch.jar --logo none --no-palette
 
 | Flag | Description |
 | :--- | :--- |
-| `-l, --logo <name>` | Select logo: `auto`, `windows`, `arch`, `ubuntu`, `debian`, `fedora`, `linux`, `none` |
+| `-l, --logo <name>` | Select logo: `auto`, `windows`, `windows10`, `windows7`, `arch`, `ubuntu`, `mint`, `debian`, `fedora`, `linux`, `none` |
 | `-s, --style <style>` | Output style: `classic` *(default)* or `boxed` |
 | `--boxed` | Shortcut for `--style boxed` |
 | `--classic` | Shortcut for `--style classic` |
@@ -159,6 +159,9 @@ java -jar target/fastjava-fetch.jar --logo none --no-palette
 | `--no-color` | Disable ANSI colors *(also respects the `NO_COLOR` env var)* |
 | `--no-palette` | Hide the 16-color palette blocks at the bottom |
 | `--list-logos` | List all built-in ASCII logos |
+| `--list-all-ethernets` | Show all network interfaces including virtual adapters |
+| `--list-virtual-disks` | Show virtual and container disks |
+| `--list-virtual-gpus` | Show virtual and software GPUs |
 | `-h, --help` | Show help message |
 
 ---
@@ -167,9 +170,12 @@ java -jar target/fastjava-fetch.jar --logo none --no-palette
 
 | ID | OS / Distribution | Accent Color |
 | :--- | :--- | :--- |
-| `windows` | Windows 11 / 10 | Blue |
+| `windows` | Windows 11 | Blue |
+| `windows10` | Windows 10 | Cyan |
+| `windows7` | Windows 7 *(also Vista, XP)* | Sky Blue |
 | `arch` | Arch Linux *(also Manjaro, EndeavourOS)* | Cyan |
-| `ubuntu` | Ubuntu *(also Linux Mint, Pop!_OS)* | Orange |
+| `ubuntu` | Ubuntu *(also Pop!_OS)* | Orange |
+| `mint` | Linux Mint *(also LMDE)* | Green |
 | `debian` | Debian | Red |
 | `fedora` | Fedora *(also RHEL, CentOS)* | Blue |
 | `linux` | Generic Linux fallback | Yellow |
@@ -199,7 +205,7 @@ function fastjava { java -jar "C:\path\to\fastjava-fetch\target\fastjava-fetch.j
 .run/                                   # Shared IntelliJ IDEA build & run configs
 src/
 ├── main/
-│   ├── java/org/example/fastfetch/
+│   ├── java/com/evilboi/fastjavafetch/
 │   │   ├── Main.java                   # CLI parser, default style loader, entry point
 │   │   ├── collector/
 │   │   │   └── SystemCollector.java    # Cross-platform spec collection via OSHI + OS probes
@@ -216,7 +222,7 @@ src/
 │   │       └── WindowsConsole.java     # Windows VT100/UTF-8 console setup via JNA
 │   └── resources/
 │       └── fastfetch.properties        # Maven-filtered default style property
-└── test/java/org/example/fastfetch/
+└── test/java/com/evilboi/fastjavafetch/
     └── FastFetchTest.java              # Unit tests for formatting, ANSI, logos, and renderer
 ```
 

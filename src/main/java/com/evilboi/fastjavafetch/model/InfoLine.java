@@ -1,4 +1,4 @@
-package org.example.fastfetch.model;
+package com.evilboi.fastjavafetch.model;
 
 /**
  * Represents a single labeled specification line in the output.
@@ -12,11 +12,11 @@ public record InfoLine(
         int percentage,
         String suffix
 ) {
-    public InfoLine(String key, String value, String group) {
+    public InfoLine(final String key, final String value, final String group) {
         this(key, value, group, -1, "");
     }
 
-    public static InfoLine metered(String key, String value, String group, int percentage, String suffix) {
+    public static InfoLine metered(final String key, final String value, final String group, final int percentage, final String suffix) {
         return new InfoLine(key, value, group, Math.clamp(percentage, 0, 100), suffix == null ? "" : suffix);
     }
 

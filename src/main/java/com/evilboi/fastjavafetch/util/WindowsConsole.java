@@ -1,4 +1,4 @@
-package org.example.fastfetch.util;
+package com.evilboi.fastjavafetch.util;
 
 import com.sun.jna.Library;
 import com.sun.jna.Native;
@@ -12,6 +12,7 @@ public final class WindowsConsole {
     private static final int STD_OUTPUT_HANDLE = -11;
     private static final int ENABLE_VIRTUAL_TERMINAL_PROCESSING = 0x0004;
     private static final int CP_UTF8 = 65001;
+    private static final int BATTERY_FLAG_NO_SYSTEM_BATTERY = 0x80;
 
     private interface Kernel32 extends Library {
         Kernel32 INSTANCE = Native.load("kernel32", Kernel32.class);
@@ -23,6 +24,8 @@ public final class WindowsConsole {
         boolean SetConsoleMode(Pointer hConsoleHandle, int dwMode);
 
         boolean SetConsoleOutputCP(int wCodePageID);
+
+        boolean GetSystemPowerStatus(byte[] lpSystemPowerStatus);
     }
 
     private WindowsConsole() {
@@ -41,19 +44,38 @@ public final class WindowsConsole {
             return;
         }
         try {
-            Kernel32 k32 = Kernel32.INSTANCE;
+            final Kernel32 k32 = Kernel32.INSTANCE;
             k32.SetConsoleOutputCP(CP_UTF8);
-            Pointer out = k32.GetStdHandle(STD_OUTPUT_HANDLE);
+            final Pointer out = k32.GetStdHandle(STD_OUTPUT_HANDLE);
             if (out == null || Pointer.nativeValue(out) == -1L || Pointer.nativeValue(out) == 0L) {
                 return;
             }
-            IntByReference mode = new IntByReference();
+            final IntByReference mode = new IntByReference();
             if (k32.GetConsoleMode(out, mode)) {
-                int newMode = mode.getValue() | ENABLE_VIRTUAL_TERMINAL_PROCESSING;
+                final int newMode = mode.getValue() | ENABLE_VIRTUAL_TERMINAL_PROCESSING;
                 k32.SetConsoleMode(out, newMode);
             }
-        } catch (Throwable ignored) {
+        } catch (final Throwable ignored) {
             // Gracefully ignore when JNA or console handle is unavailable
         }
+    }
+
+    /**
+     * Checks via Win32 {@code GetSystemPowerStatus} whether this Windows machine has a system battery.
+     * Returns {@code true} on non-Windows platforms or if the status cannot be queried.
+     */
+    public static boolean hasSystemBattery() {
+        if (!isWindows()) {
+            return true;
+        }
+        try {
+            final byte[] status = new byte[12];
+            if (Kernel32.INSTANCE.GetSystemPowerStatus(status)) {
+                final int batteryFlag = status[1] & 0xFF;
+                return (batteryFlag & BATTERY_FLAG_NO_SYSTEM_BATTERY) == 0;
+            }
+        } catch (final Throwable ignored) {
+        }
+        return true;
     }
 }

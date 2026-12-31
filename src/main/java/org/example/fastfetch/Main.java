@@ -8,8 +8,11 @@ import org.example.fastfetch.render.FastFetchRenderer;
 import org.example.fastfetch.render.FastFetchRenderer.Style;
 import org.example.fastfetch.util.WindowsConsole;
 
+import java.io.IOException;
+import java.io.InputStream;
 import java.io.PrintStream;
 import java.nio.charset.StandardCharsets;
+import java.util.Properties;
 
 /**
  * Entry point for fastjava-fetch: a fast, cross-platform Java terminal system info tool
@@ -70,7 +73,7 @@ public final class Main {
     private static Options parseArgs(String[] args) {
         String logoId = "auto";
         boolean noColor = false;
-        Style style = Style.CLASSIC;
+        Style style = loadDefaultStyle();
         boolean showBars = false;
         boolean showPalette = true;
         boolean showHelp = false;
@@ -109,6 +112,21 @@ public final class Main {
         }
 
         return new Options(logoId, noColor, style, showBars, showPalette, showHelp, listLogos);
+    }
+
+    private static Style loadDefaultStyle() {
+        try (InputStream in = Main.class.getResourceAsStream("/fastfetch.properties")) {
+            if (in != null) {
+                Properties props = new Properties();
+                props.load(in);
+                String val = props.getProperty("default.style", "classic").trim().toLowerCase();
+                if (val.equals("boxed")) {
+                    return Style.BOXED;
+                }
+            }
+        } catch (IOException ignored) {
+        }
+        return Style.CLASSIC;
     }
 
     private static void printHelp() {

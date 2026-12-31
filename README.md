@@ -237,5 +237,7 @@ src/
 - [slf4j-nop](https://www.slf4j.org/) — Keeps terminal output clean of logger warnings
 - [JUnit 5](https://junit.org/junit5/) — Unit testing
 
-## This was made by ai
-The readme the code etc
+## This was made by humans and ai
+The com.evilboi.fastjavafetch is mostly ai if kizzy june did something there
+
+The de.kizzyjune is human (i think) :thumbsup: and in test (i think)

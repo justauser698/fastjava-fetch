@@ -78,7 +78,7 @@ public final class SystemCollector {
         if (!wm.isBlank()) {
             lines.add(new InfoLine("WM", wm, "system"));
         }
-        String terminal = detectTerminal();
+        String terminal = detectTerminal(os);
         if (!terminal.isBlank()) {
             lines.add(new InfoLine("Terminal", terminal, "system"));
         }
@@ -86,12 +86,7 @@ public final class SystemCollector {
         // --- Hardware group ---
         lines.add(new InfoLine("CPU", formatCpu(hal.getProcessor()), "hardware"));
 
-        for (GraphicsCard gpu : hal.getGraphicsCards()) {
-            String gpuText = formatGpu(gpu);
-            if (!gpuText.isBlank()) {
-                lines.add(new InfoLine("GPU", gpuText, "hardware"));
-            }
-        }
+        addGpus(lines, hal);
 
         GlobalMemory mem = hal.getMemory();
         long memTotal = mem.getTotal();
@@ -390,7 +385,7 @@ public final class SystemCollector {
         return "";
     }
 
-    private String detectTerminal() {
+    private String detectTerminal(OperatingSystem os) {
         String termProgram = System.getenv("TERM_PROGRAM");
         String termVersion = System.getenv("TERM_PROGRAM_VERSION");
         if (termProgram != null && !termProgram.isBlank()) {
@@ -401,9 +396,99 @@ public final class SystemCollector {
         if (System.getenv("WT_SESSION") != null) {
             return "Windows Terminal";
         }
+        String konsoleVer = System.getenv("KONSOLE_VERSION");
+        if (konsoleVer != null && !konsoleVer.isBlank()) {
+            String formatted = formatKonsoleVersion(konsoleVer.trim());
+            return formatted.isBlank() ? "Konsole" : "Konsole " + formatted;
+        }
+        if (System.getenv("KONSOLE_DBUS_SESSION") != null) {
+            return "Konsole";
+        }
+        if (System.getenv("KITTY_WINDOW_ID") != null || System.getenv("KITTY_PID") != null) {
+            return "kitty";
+        }
+        if (System.getenv("ALACRITTY_SOCKET") != null || System.getenv("ALACRITTY_WINDOW_ID") != null) {
+            return "Alacritty";
+        }
+        if (System.getenv("GHOSTTY_RESOURCES_DIR") != null) {
+            return "Ghostty";
+        }
+        if (System.getenv("WEZTERM_EXECUTABLE") != null) {
+            return "WezTerm";
+        }
+        if (System.getenv("GNOME_TERMINAL_SCREEN") != null || System.getenv("GNOME_TERMINAL_SERVICE") != null) {
+            return "GNOME Terminal";
+        }
+        if (System.getenv("TILIX_ID") != null) {
+            return "Tilix";
+        }
+        if (System.getenv("TERMINOLOGY") != null) {
+            return "Terminology";
+        }
+        if (!WindowsConsole.isWindows()) {
+            String parentTerm = detectTerminalFromParents(os);
+            if (!parentTerm.isBlank()) {
+                return parentTerm;
+            }
+        }
         String term = System.getenv("TERM");
         if (term != null && !term.isBlank()) {
             return term;
+        }
+        return "";
+    }
+
+    private String formatKonsoleVersion(String raw) {
+        if (raw.matches("\\d{6}")) {
+            int major = Integer.parseInt(raw.substring(0, 2));
+            int minor = Integer.parseInt(raw.substring(2, 4));
+            int patch = Integer.parseInt(raw.substring(4, 6));
+            return major + "." + minor + "." + patch;
+        }
+        return raw;
+    }
+
+    private String detectTerminalFromParents(OperatingSystem os) {
+        try {
+            OSProcess current = os.getProcess(os.getProcessId());
+            for (int i = 0; i < 6 && current != null; i++) {
+                int parentPid = current.getParentProcessID();
+                if (parentPid <= 0) {
+                    break;
+                }
+                OSProcess parent = os.getProcess(parentPid);
+                if (parent == null) {
+                    break;
+                }
+                String name = parent.getName().toLowerCase(Locale.ROOT);
+                if (name.contains("konsole")) {
+                    return "Konsole";
+                } else if (name.contains("gnome-terminal")) {
+                    return "GNOME Terminal";
+                } else if (name.contains("kitty")) {
+                    return "kitty";
+                } else if (name.contains("alacritty")) {
+                    return "Alacritty";
+                } else if (name.contains("ghostty")) {
+                    return "Ghostty";
+                } else if (name.contains("wezterm")) {
+                    return "WezTerm";
+                } else if (name.equals("foot")) {
+                    return "foot";
+                } else if (name.contains("tilix")) {
+                    return "Tilix";
+                } else if (name.contains("terminator")) {
+                    return "Terminator";
+                } else if (name.contains("xfce4-terminal")) {
+                    return "xfce4-terminal";
+                } else if (name.contains("mate-terminal")) {
+                    return "MATE Terminal";
+                } else if (name.contains("ptyxis")) {
+                    return "Ptyxis";
+                }
+                current = parent;
+            }
+        } catch (Throwable ignored) {
         }
         return "";
     }
@@ -423,6 +508,71 @@ public final class SystemCollector {
             sb.append(" @ ").append(freq);
         }
         return sb.toString();
+    }
+
+    private void addGpus(List<InfoLine> lines, HardwareAbstractionLayer hal) {
+        List<String> seenNames = new ArrayList<>();
+        for (GraphicsCard gpu : hal.getGraphicsCards()) {
+            String rawName = gpu.getName() == null ? "" : gpu.getName().trim();
+            String gpuText = formatGpu(gpu);
+            if (!gpuText.isBlank()) {
+                lines.add(new InfoLine("GPU", gpuText, "hardware"));
+                if (!rawName.isBlank()) {
+                    seenNames.add(normalizeGpuKey(rawName));
+                }
+            }
+        }
+
+        if (WindowsConsole.isWindows()) {
+            return;
+        }
+
+        // OSHI on Linux often misses discrete laptop GPUs reported as "3D controller" (e.g., NVIDIA Optimus)
+        // or "Display controller" in lspci.
+        for (String lspciLine : FormatUtil.runCommand(1500, "lspci")) {
+            String gpuName = parseLspciGpuName(lspciLine);
+            if (gpuName.isBlank()) {
+                continue;
+            }
+            String key = normalizeGpuKey(gpuName);
+            boolean duplicate = false;
+            for (String seen : seenNames) {
+                if (!seen.isEmpty() && (key.contains(seen) || seen.contains(key))) {
+                    duplicate = true;
+                    break;
+                }
+            }
+            if (!duplicate) {
+                lines.add(new InfoLine("GPU", gpuName, "hardware"));
+                seenNames.add(key);
+            }
+        }
+    }
+
+    static String parseLspciGpuName(String lspciLine) {
+        if (lspciLine == null || lspciLine.isBlank()) {
+            return "";
+        }
+        String lower = lspciLine.toLowerCase(Locale.ROOT);
+        int markerIdx = -1;
+        String[] markers = {"vga compatible controller:", "3d controller:", "display controller:"};
+        for (String marker : markers) {
+            int idx = lower.indexOf(marker);
+            if (idx >= 0) {
+                markerIdx = idx + marker.length();
+                break;
+            }
+        }
+        if (markerIdx < 0) {
+            return "";
+        }
+        String name = lspciLine.substring(markerIdx).trim();
+        name = name.replaceAll("\\s*\\(rev\\s+[0-9a-fA-F]+\\)\\s*$", "").trim();
+        return name;
+    }
+
+    private static String normalizeGpuKey(String name) {
+        return name.toLowerCase(Locale.ROOT).replaceAll("[^a-z0-9]+", " ").trim();
     }
 
     private String formatGpu(GraphicsCard gpu) {

@@ -9,6 +9,7 @@
   <img src="https://img.shields.io/badge/Build-Maven-C71A36?style=flat-square&logo=apachemaven&logoColor=white" alt="Maven" />
   <img src="https://img.shields.io/badge/Platform-Windows%20%7C%20Linux-0078D4?style=flat-square" alt="Windows and Linux" />
   <img src="https://img.shields.io/badge/Powered%20by-OSHI-2EA043?style=flat-square" alt="OSHI" />
+  <img src="https://img.shields.io/badge/Google%20Gemini-8E75B2?style=flat-square&logo=googlegemini&logoColor=white" alt="Google Gemini" />
 </p>
 
 ---
@@ -116,14 +117,16 @@ Run tests only:
 mvn test
 ```
 
-### IntelliJ IDEA Run Configurations
+### Build & Run Presets
 
-Shared run configurations are included in `.run/` and appear in the Run dropdown:
+You can build and run both defaults from any terminal with Maven/Java, or use the preconfigured `.run/` presets if you open the project in IntelliJ IDEA:
 
-- **Build (Auto)** — runs `mvn clean package` → `target/fastjava-fetch.jar`
-- **Build (Boxed)** — runs `mvn clean package -Pboxed` → `target/fastjava-fetch-boxed.jar`
-- **Run (Auto)** — runs `Main` with auto-detected OS logo
-- **Run (Boxed)** — runs `Main --boxed`
+| Preset | Command | Result |
+| :--- | :--- | :--- |
+| **Build (Auto)** | `mvn clean package` | Builds `target/fastjava-fetch.jar` (classic default, auto OS logo) |
+| **Build (Boxed)** | `mvn clean package -Pboxed` | Builds `target/fastjava-fetch-boxed.jar` (boxed default, auto OS logo) |
+| **Run (Auto)** | `java -jar target/fastjava-fetch.jar` | Runs with auto-detected OS logo |
+| **Run (Boxed)** | `java -jar target/fastjava-fetch.jar --boxed` | Runs in boxed layout |
 
 ---
 

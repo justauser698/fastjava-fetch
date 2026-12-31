@@ -1,0 +1,59 @@
+package org.example.fastfetch.util;
+
+import com.sun.jna.Library;
+import com.sun.jna.Native;
+import com.sun.jna.Pointer;
+import com.sun.jna.ptr.IntByReference;
+
+/**
+ * Best-effort helper to enable ANSI Virtual Terminal processing and UTF-8 output on Windows consoles.
+ */
+public final class WindowsConsole {
+    private static final int STD_OUTPUT_HANDLE = -11;
+    private static final int ENABLE_VIRTUAL_TERMINAL_PROCESSING = 0x0004;
+    private static final int CP_UTF8 = 65001;
+
+    private interface Kernel32 extends Library {
+        Kernel32 INSTANCE = Native.load("kernel32", Kernel32.class);
+
+        Pointer GetStdHandle(int nStdHandle);
+
+        boolean GetConsoleMode(Pointer hConsoleHandle, IntByReference lpMode);
+
+        boolean SetConsoleMode(Pointer hConsoleHandle, int dwMode);
+
+        boolean SetConsoleOutputCP(int wCodePageID);
+    }
+
+    private WindowsConsole() {
+    }
+
+    public static boolean isWindows() {
+        return System.getProperty("os.name", "").toLowerCase().contains("win");
+    }
+
+    /**
+     * Enables ANSI escape sequences and UTF-8 output on Windows if running in a real console.
+     * Safe no-op on Linux/macOS or when stdout is redirected.
+     */
+    public static void enableAnsiAndUtf8() {
+        if (!isWindows()) {
+            return;
+        }
+        try {
+            Kernel32 k32 = Kernel32.INSTANCE;
+            k32.SetConsoleOutputCP(CP_UTF8);
+            Pointer out = k32.GetStdHandle(STD_OUTPUT_HANDLE);
+            if (out == null || Pointer.nativeValue(out) == -1L || Pointer.nativeValue(out) == 0L) {
+                return;
+            }
+            IntByReference mode = new IntByReference();
+            if (k32.GetConsoleMode(out, mode)) {
+                int newMode = mode.getValue() | ENABLE_VIRTUAL_TERMINAL_PROCESSING;
+                k32.SetConsoleMode(out, newMode);
+            }
+        } catch (Throwable ignored) {
+            // Gracefully ignore when JNA or console handle is unavailable
+        }
+    }
+}

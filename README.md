@@ -20,8 +20,10 @@
   - `classic` *(default)* — `user@host`, dashed underline, bold colored keys, color-coded percentages, and the 16-color terminal palette blocks.
   - `boxed` — Grouped box-drawing sections (`┌─`, `├─`, `└─`) with mini usage bars (`■`/`·`).
 - **Rich Cross-Platform Specs** — OS, Host model, Kernel, Uptime, Packages (`choco`/`scoop` on Windows; `pacman`/`dpkg`/`flatpak`/`snap` on Linux), Shell, Displays, DE/WM, Terminal, CPU, GPU, Memory, Swap, Processes, Disks, Battery, Local IPs, and Locale.
-- **Windows VT100 & UTF-8 Ready** — Automatically enables ANSI Virtual Terminal processing and UTF-8 output on Windows consoles.
-- **Single Executable JAR** — Packaged with `maven-shade-plugin` and `Enable-Native-Access: ALL-UNNAMED` for clean, zero-warning execution on modern JDKs.
+- **Windows VT100 & UTF-8 Ready** — Automatically enables ANSI Virtual Terminal processing and UTF-8 output on Windows consoles, and uses a Unicode diagonal Windows logo (`╱`) that avoids IDE console hyperlink underlines.
+- **Readable Highlighting** — Highlights spec keys and values cleanly without bolding the logo.
+- **Single Cross-Platform Executable JAR** — Packaged with `maven-shade-plugin` and `Enable-Native-Access: ALL-UNNAMED`; the same JAR runs on both Windows and Linux.
+- **Maven Build Profiles** — Build either classic (`mvn package`) or boxed-by-default (`mvn package -Pboxed`) JARs.
 
 ---
 
@@ -91,20 +93,37 @@ Clone the repository and package the shaded JAR:
 ```bash
 git clone https://github.com/<your-username>/fastjava-fetch.git
 cd fastjava-fetch
+
+# Default (classic style, auto-detected OS logo) -> target/fastjava-fetch.jar
 mvn package
+
+# Boxed-by-default JAR -> target/fastjava-fetch-boxed.jar
+mvn package -Pboxed
 ```
 
-The executable JAR is generated at:
+Both generated JARs are **cross-platform** (the same JAR runs on Windows and Linux):
 
 ```text
-target/fastjava-fetch.jar
+target/fastjava-fetch.jar         # classic style by default
+target/fastjava-fetch-boxed.jar   # boxed style by default
 ```
+
+CLI flags (`--classic`, `--boxed`, `--style`) still override the built-in default.
 
 Run tests only:
 
 ```bash
 mvn test
 ```
+
+### IntelliJ IDEA Run Configurations
+
+Shared run configurations are included in `.run/` and appear in the Run dropdown:
+
+- **Build (Auto)** — runs `mvn clean package` → `target/fastjava-fetch.jar`
+- **Build (Boxed)** — runs `mvn clean package -Pboxed` → `target/fastjava-fetch-boxed.jar`
+- **Run (Auto)** — runs `Main` with auto-detected OS logo
+- **Run (Boxed)** — runs `Main --boxed`
 
 ---
 
@@ -177,22 +196,26 @@ function fastjava { java -jar "C:\path\to\fastjava-fetch\target\fastjava-fetch.j
 ## Project Structure
 
 ```text
+.run/                                   # Shared IntelliJ IDEA build & run configs
 src/
-├── main/java/org/example/fastfetch/
-│   ├── Main.java                       # CLI parser and entry point
-│   ├── collector/
-│   │   └── SystemCollector.java        # Cross-platform spec collection via OSHI + OS probes
-│   ├── logo/
-│   │   └── LogoRegistry.java           # Built-in ASCII logos and /etc/os-release detection
-│   ├── model/
-│   │   ├── InfoLine.java               # Key/value/group/meter record
-│   │   └── Logo.java                   # Logo definition record
-│   ├── render/
-│   │   ├── Ansi.java                   # ANSI helpers and visible-width calculation
-│   │   └── FastFetchRenderer.java      # Classic and boxed side-by-side renderer
-│   └── util/
-│       ├── FormatUtil.java             # Bytes, uptime, frequency, and command helpers
-│       └── WindowsConsole.java         # Windows VT100/UTF-8 console setup via JNA
+├── main/
+│   ├── java/org/example/fastfetch/
+│   │   ├── Main.java                   # CLI parser, default style loader, entry point
+│   │   ├── collector/
+│   │   │   └── SystemCollector.java    # Cross-platform spec collection via OSHI + OS probes
+│   │   ├── logo/
+│   │   │   └── LogoRegistry.java       # Built-in ASCII logos and /etc/os-release detection
+│   │   ├── model/
+│   │   │   ├── InfoLine.java           # Key/value/group/meter record
+│   │   │   └── Logo.java               # Logo definition record
+│   │   ├── render/
+│   │   │   ├── Ansi.java               # ANSI helpers and visible-width calculation
+│   │   │   └── FastFetchRenderer.java  # Classic and boxed side-by-side renderer
+│   │   └── util/
+│   │       ├── FormatUtil.java         # Bytes, uptime, frequency, and command helpers
+│   │       └── WindowsConsole.java     # Windows VT100/UTF-8 console setup via JNA
+│   └── resources/
+│       └── fastfetch.properties        # Maven-filtered default style property
 └── test/java/org/example/fastfetch/
     └── FastFetchTest.java              # Unit tests for formatting, ANSI, logos, and renderer
 ```

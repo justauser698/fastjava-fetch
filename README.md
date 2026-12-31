@@ -165,6 +165,7 @@ java -jar target/fastjava-fetch.jar --logo none --no-palette
 | `--list-all-ethernets` | Show all network interfaces including virtual adapters |
 | `--list-virtual-disks` | Show virtual and container disks |
 | `--list-virtual-gpus` | Show virtual and software GPUs |
+| `--list-subvolumes` | Show duplicate filesystem subvolumes (e.g. Btrfs/ZFS) |
 | `-h, --help` | Show help message |
 
 ---

@@ -4,7 +4,10 @@ import com.evilboi.fastjavafetch.logo.LogoRegistry;
 import com.evilboi.fastjavafetch.model.InfoLine;
 import com.evilboi.fastjavafetch.util.FormatUtil;
 import com.evilboi.fastjavafetch.util.WindowsConsole;
+import com.sun.jna.platform.win32.Advapi32Util;
 import com.sun.jna.platform.win32.COM.WbemcliUtil.WmiResult;
+import com.sun.jna.platform.win32.WinReg;
+import de.kizzyjune.DataProvider;
 import de.kizzyjune.DetectVm;
 import oshi.SystemInfo;
 import oshi.driver.windows.wmi.Win32VideoController;
@@ -89,7 +92,10 @@ public final class SystemCollector {
     public CollectedSystem collect(
             final boolean listAllEthernets,
             final boolean listVirtualDisks,
-            final boolean listVirtualGpus
+            final boolean listVirtualGpus,
+            final boolean listSubvolumes,
+            final boolean hideLocalIps,
+            final boolean showVer
     ) {
         final SystemInfo si = new SystemInfo();
         final OperatingSystem os = si.getOperatingSystem();
@@ -102,6 +108,7 @@ public final class SystemCollector {
         final List<InfoLine> lines = new ArrayList<>();
 
         // --- OS / System group ---
+        if (showVer) lines.add(new InfoLine("FastJava-Fetch version", DataProvider.VERSION,"fastjava-fetch"));
         lines.add(new InfoLine("OS", formatOs(os), "system"));
         final String hostModel = formatHostModel(hal);
         if (!hostModel.isBlank()) {
@@ -169,11 +176,11 @@ public final class SystemCollector {
         lines.add(new InfoLine("Processes", String.valueOf(os.getProcessCount()), "hardware"));
 
         // --- Storage group ---
-        addDisks(lines, os.getFileSystem(), hal, listVirtualDisks);
+        addDisks(lines, os.getFileSystem(), hal, listVirtualDisks, listSubvolumes);
 
         // --- Extra / Network group ---
         addBattery(lines, hal);
-        addLocalIps(lines, hal, listAllEthernets);
+        addLocalIps(lines, hal, listAllEthernets, hideLocalIps);
 
         final String locale = Locale.getDefault().toLanguageTag();
         if (!locale.isBlank()) {
@@ -181,6 +188,10 @@ public final class SystemCollector {
         }
 
         lines.add(new InfoLine("Is virtual machine", DetectVm.isVm() ? "Yes" : "No", "extra"));
+
+        if (os.getFamily().toLowerCase(Locale.ROOT).contains("windows")) {
+            lines.add(new InfoLine("Is Windows PE", Advapi32Util.registryKeyExists(WinReg.HKEY_LOCAL_MACHINE, "SYSTEM\\CurrentControlSet\\Control\\MiniNT") ? "Yes" : "No", "extra"));
+        }
 
         return new CollectedSystem(title, lines);
     }
@@ -247,25 +258,45 @@ public final class SystemCollector {
         };
     }
 
-    private String formatHostModel(final HardwareAbstractionLayer hal) {
-        try {
-            final String mfg = hal.getComputerSystem().getManufacturer();
-            final String model = hal.getComputerSystem().getModel();
-            final String combined = cleanSystemString(model);
-            if (combined.isBlank()) {
-                return "";
-            }
-            final String cleanMfg = cleanSystemString(mfg);
-            if (!cleanMfg.isBlank() && !combined.toLowerCase(Locale.ROOT).startsWith(cleanMfg.toLowerCase(Locale.ROOT))) {
-                return cleanMfg + " " + combined;
-            }
-            return combined;
-        } catch (final Throwable ignored) {
-            return "";
+    public static String combineHostManufacturerAndModel(final String manufacturer, final String model) {
+        final String cleanMfg = cleanSystemString(manufacturer);
+        final String cleanModel = cleanSystemString(model);
+        if (cleanModel.isBlank()) {
+            return cleanMfg;
         }
+        if (cleanMfg.isBlank() || cleanModel.toLowerCase(Locale.ROOT).startsWith(cleanMfg.toLowerCase(Locale.ROOT))) {
+            return cleanModel;
+        }
+        return cleanMfg + " " + cleanModel;
     }
 
-    private String cleanSystemString(final String value) {
+    public static String formatHostModel(final HardwareAbstractionLayer hal) {
+        String mfg = "";
+        String model = "";
+        try {
+            mfg = cleanSystemString(hal.getComputerSystem().getManufacturer());
+            model = cleanSystemString(hal.getComputerSystem().getModel());
+        } catch (final Throwable ignored) {
+        }
+        if (WindowsConsole.isWindows()) {
+            final String biosKey = "HARDWARE\\DESCRIPTION\\System\\BIOS";
+            if (mfg.isBlank()) {
+                mfg = cleanSystemString(WindowsConsole.readHklmString(biosKey, "SystemManufacturer"));
+                if (mfg.isBlank()) {
+                    mfg = cleanSystemString(WindowsConsole.readHklmString(biosKey, "BaseBoardManufacturer"));
+                }
+            }
+            if (model.isBlank()) {
+                model = cleanSystemString(WindowsConsole.readHklmString(biosKey, "SystemProductName"));
+                if (model.isBlank()) {
+                    model = cleanSystemString(WindowsConsole.readHklmString(biosKey, "BaseBoardProduct"));
+                }
+            }
+        }
+        return combineHostManufacturerAndModel(mfg, model);
+    }
+
+    private static String cleanSystemString(final String value) {
         if (value == null) {
             return "";
         }
@@ -779,11 +810,53 @@ public final class SystemCollector {
         return name.trim();
     }
 
+    public static String subvolumeGroupKey(
+            final String fsType,
+            final String volume,
+            final String uuid,
+            final String options
+    ) {
+        final String lowerType = fsType == null ? "" : fsType.trim().toLowerCase(Locale.ROOT);
+        final String lowerOptions = options == null ? "" : options.trim().toLowerCase(Locale.ROOT);
+        final String cleanVolume = volume == null ? "" : volume.trim();
+        final String cleanUuid = uuid == null ? "" : uuid.trim();
+
+        if (lowerType.equals("btrfs") || lowerOptions.contains("subvol=") || lowerOptions.contains("subvolid=")) {
+            final String id = !cleanUuid.isBlank()
+                    ? cleanUuid.toLowerCase(Locale.ROOT)
+                    : cleanVolume.toLowerCase(Locale.ROOT);
+            return id.isBlank() ? "" : "btrfs:" + id;
+        }
+        if (lowerType.equals("zfs")) {
+            final int slashIdx = cleanVolume.indexOf('/');
+            final String pool = slashIdx >= 0 ? cleanVolume.substring(0, slashIdx) : cleanVolume;
+            return pool.isBlank() ? "" : "zfs:" + pool.toLowerCase(Locale.ROOT);
+        }
+        return "";
+    }
+
+    public static boolean isBetterPrimaryMount(final String candidate, final String current) {
+        if (current == null || current.isBlank()) {
+            return true;
+        }
+        if (candidate == null || candidate.isBlank()) {
+            return false;
+        }
+        if (candidate.equals("/")) {
+            return !current.equals("/");
+        }
+        if (current.equals("/")) {
+            return false;
+        }
+        return candidate.length() < current.length();
+    }
+
     private void addDisks(
             final List<InfoLine> lines,
             final FileSystem fs,
             final HardwareAbstractionLayer hal,
-            final boolean listVirtualDisks
+            final boolean listVirtualDisks,
+            final boolean listSubvolumes
     ) {
         try {
             final Set<String> physicalMounts = new HashSet<>();
@@ -803,8 +876,8 @@ public final class SystemCollector {
                 }
             }
 
-            final List<OSFileStore> stores = fs.getFileStores(true);
-            for (final OSFileStore store : stores) {
+            final List<OSFileStore> visibleStores = new ArrayList<>();
+            for (final OSFileStore store : fs.getFileStores(true)) {
                 final long total = store.getTotalSpace();
                 if (total <= 0) {
                     continue;
@@ -828,6 +901,44 @@ public final class SystemCollector {
                         continue;
                     }
                 }
+                visibleStores.add(store);
+            }
+
+            final Map<String, String> primaryMountByGroup = new HashMap<>();
+            if (!listSubvolumes) {
+                for (final OSFileStore store : visibleStores) {
+                    final String groupKey = subvolumeGroupKey(
+                            store.getType(),
+                            store.getVolume(),
+                            store.getUUID(),
+                            store.getOptions()
+                    );
+                    if (groupKey.isEmpty()) {
+                        continue;
+                    }
+                    final String mount = store.getMount();
+                    if (isBetterPrimaryMount(mount, primaryMountByGroup.get(groupKey))) {
+                        primaryMountByGroup.put(groupKey, mount);
+                    }
+                }
+            }
+
+            final Set<String> emittedGroups = new HashSet<>();
+            for (final OSFileStore store : visibleStores) {
+                final String mount = store.getMount();
+                if (!listSubvolumes) {
+                    final String groupKey = subvolumeGroupKey(
+                            store.getType(),
+                            store.getVolume(),
+                            store.getUUID(),
+                            store.getOptions()
+                    );
+                    if (!groupKey.isEmpty()
+                            && (!mount.equals(primaryMountByGroup.get(groupKey)) || !emittedGroups.add(groupKey))) {
+                        continue;
+                    }
+                }
+                final long total = store.getTotalSpace();
                 final long usable = store.getUsableSpace();
                 final long used = Math.max(0, total - usable);
                 final int pct = FormatUtil.calculatePercent(used, total);
@@ -1058,9 +1169,9 @@ public final class SystemCollector {
         }
         return true;
     }
-
     @SuppressWarnings("ExtractMethodRecommender")
-    private void addLocalIps(final List<InfoLine> lines, final HardwareAbstractionLayer hal, final boolean listAllEthernets) {
+    private void addLocalIps(final List<InfoLine> lines, final HardwareAbstractionLayer hal, final boolean listAllEthernets, final boolean hideLocalIps) {
+        if (hideLocalIps) return;
         try {
             final List<InfoLine> mainLines = new ArrayList<>();
             final List<InfoLine> allLines = new ArrayList<>();

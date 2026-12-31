@@ -1,5 +1,7 @@
 package com.evilboi.fastjavafetch.render;
 
+import java.util.Locale;
+import java.util.concurrent.ThreadLocalRandom;
 import java.util.regex.Pattern;
 
 /**
@@ -8,12 +10,10 @@ import java.util.regex.Pattern;
 public final class Ansi {
     public static final String RESET = "\u001B[0m";
     public static final String BOLD = "\u001B[1m";
-    public static final String DIM = "\u001B[2m";
 
     public static final String RED = "\u001B[31m";
     public static final String CYAN = "\u001B[36m";
     public static final String WHITE = "\u001B[37m";
-
     public static final String BRIGHT_BLACK = "\u001B[90m";
     public static final String BRIGHT_RED = "\u001B[91m";
     public static final String BRIGHT_GREEN = "\u001B[92m";
@@ -29,7 +29,6 @@ public final class Ansi {
     public static final String WIN10_BLUE = "\u001B[38;5;39m";
     public static final String WIN7_BLUE = "\u001B[38;5;75m";
     public static final String MINT_GREEN = "\u001B[38;5;113m";
-
     private static final Pattern ANSI_PATTERN = Pattern.compile("\u001B\\[[;?0-9]*[a-zA-Z]");
 
     private final boolean enabled;
@@ -58,7 +57,6 @@ public final class Ansi {
     public String color(final String text, final String color) {
         return wrap(text, color);
     }
-
 
     public String percentColor(final int percent) {
         if (percent >= 80) {

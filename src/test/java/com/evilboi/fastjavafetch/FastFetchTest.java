@@ -350,4 +350,66 @@ final class FastFetchTest {
         assertTrue(SystemCollector.isVirtualGpu("llvmpipe", "Mesa"));
         assertTrue(SystemCollector.isVirtualGpu("spacedesk Graphics Adapter", "datronicsoft"));
     }
+
+    @Test
+    void hostManufacturerAndModelCombinationHandlesPlaceholdersAndFallbacks() {
+        assertEquals(
+                "innotek GmbH VirtualBox",
+                SystemCollector.combineHostManufacturerAndModel("innotek GmbH", "VirtualBox")
+        );
+        assertEquals(
+                "Gigabyte Technology Co., Ltd. Z790 D",
+                SystemCollector.combineHostManufacturerAndModel("Gigabyte Technology Co., Ltd.", "Z790 D")
+        );
+        assertEquals(
+                "Lenovo ThinkPad X1",
+                SystemCollector.combineHostManufacturerAndModel("Lenovo", "Lenovo ThinkPad X1")
+        );
+        assertEquals(
+                "innotek GmbH",
+                SystemCollector.combineHostManufacturerAndModel("innotek GmbH", "unknown")
+        );
+        assertEquals(
+                "",
+                SystemCollector.combineHostManufacturerAndModel("Default string", "To be filled by O.E.M.")
+        );
+        assertEquals(
+                "",
+                SystemCollector.combineHostManufacturerAndModel("unknown", "unknown")
+        );
+    }
+
+    @Test
+    void subvolumeGroupingAndPrimaryMountSelection() {
+        final String rootKey = SystemCollector.subvolumeGroupKey("btrfs", "/dev/sda2", "abc-123", "rw,relatime,subvol=/@");
+        final String homeKey = SystemCollector.subvolumeGroupKey("btrfs", "/dev/sda2", "abc-123", "rw,relatime,subvol=/@home");
+        final String logKey = SystemCollector.subvolumeGroupKey("btrfs", "/dev/sda2", "abc-123", "rw,relatime,subvol=/@var/log");
+        assertEquals("btrfs:abc-123", rootKey);
+        assertEquals(rootKey, homeKey);
+        assertEquals(rootKey, logKey);
+
+        assertEquals(
+                "btrfs:/dev/sda2",
+                SystemCollector.subvolumeGroupKey("btrfs", "/dev/sda2", "", "rw,subvol=/@")
+        );
+        assertEquals(
+                "zfs:rpool",
+                SystemCollector.subvolumeGroupKey("zfs", "rpool/ROOT/default", "", "rw")
+        );
+        assertEquals(
+                "zfs:rpool",
+                SystemCollector.subvolumeGroupKey("zfs", "rpool/home", "", "rw")
+        );
+
+        assertEquals("", SystemCollector.subvolumeGroupKey("vfat", "/dev/sda1", "1234-ABCD", "rw"));
+        assertEquals("", SystemCollector.subvolumeGroupKey("ext4", "/dev/nvme0n1p2", "uuid-1", "rw"));
+        assertEquals("", SystemCollector.subvolumeGroupKey("NTFS", "\\\\?\\Volume{xyz}\\", "xyz", ""));
+
+        assertTrue(SystemCollector.isBetterPrimaryMount("/", null));
+        assertTrue(SystemCollector.isBetterPrimaryMount("/", "/home"));
+        assertFalse(SystemCollector.isBetterPrimaryMount("/var/log", "/"));
+        assertFalse(SystemCollector.isBetterPrimaryMount("/", "/"));
+        assertTrue(SystemCollector.isBetterPrimaryMount("/var", "/var/log"));
+        assertFalse(SystemCollector.isBetterPrimaryMount("/var/cache/pacman/pkg", "/home"));
+    }
 }

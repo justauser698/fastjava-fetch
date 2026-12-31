@@ -3,6 +3,8 @@ package com.evilboi.fastjavafetch.util;
 import com.sun.jna.Library;
 import com.sun.jna.Native;
 import com.sun.jna.Pointer;
+import com.sun.jna.platform.win32.Advapi32Util;
+import com.sun.jna.platform.win32.WinReg;
 import com.sun.jna.ptr.IntByReference;
 
 /**
@@ -77,5 +79,23 @@ public final class WindowsConsole {
         } catch (final Throwable ignored) {
         }
         return true;
+    }
+
+    /**
+     * Reads a string value from {@code HKEY_LOCAL_MACHINE} without requiring WMI.
+     * Returns an empty string on non-Windows platforms or if the key/value is missing or unreadable.
+     */
+    public static String readHklmString(final String keyPath, final String valueName) {
+        if (!isWindows() || keyPath == null || valueName == null) {
+            return "";
+        }
+        try {
+            if (Advapi32Util.registryValueExists(WinReg.HKEY_LOCAL_MACHINE, keyPath, valueName)) {
+                final String value = Advapi32Util.registryGetStringValue(WinReg.HKEY_LOCAL_MACHINE, keyPath, valueName);
+                return value == null ? "" : value;
+            }
+        } catch (final Throwable ignored) {
+        }
+        return "";
     }
 }

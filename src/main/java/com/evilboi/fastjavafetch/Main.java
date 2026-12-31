@@ -29,7 +29,10 @@ public final class Main {
             boolean listLogos,
             boolean listAllEthernets,
             boolean listVirtualDisks,
-            boolean listVirtualGpus
+            boolean listVirtualGpus,
+            boolean listSubvolumes,
+            boolean hideLocalIps,
+            boolean showVer
     ) {
     }
 
@@ -64,7 +67,10 @@ public final class Main {
         final SystemCollector.CollectedSystem system = new SystemCollector().collect(
                 options.listAllEthernets(),
                 options.listVirtualDisks(),
-                options.listVirtualGpus()
+                options.listVirtualGpus(),
+                options.listSubvolumes(),
+                options.hideLocalIps,
+                options.showVer
         );
         final FastFetchRenderer renderer = new FastFetchRenderer(
                 ansi,
@@ -87,6 +93,9 @@ public final class Main {
         boolean listAllEthernets = false;
         boolean listVirtualDisks = false;
         boolean listVirtualGpus = false;
+        boolean listSubvolumes = false;
+        boolean hideLocalIps = false;
+        boolean showVer = false;
 
         for (int i = 0; i < args.length; i++) {
             final String arg = args[i];
@@ -98,9 +107,12 @@ public final class Main {
                 case "--list-all-ethernets" -> listAllEthernets = true;
                 case "--list-virtual-disks" -> listVirtualDisks = true;
                 case "--list-virtual-gpus" -> listVirtualGpus = true;
+                case "--list-subvolumes" -> listSubvolumes = true;
+                case "--show-version" -> showVer = true;
                 case "--bars" -> showBars = true;
                 case "--boxed" -> style = Style.BOXED;
                 case "--classic" -> style = Style.CLASSIC;
+                case "--hide-local-ips" -> hideLocalIps = true;
                 case "-l", "--logo" -> {
                     if (i + 1 < args.length) {
                         logoId = args[++i];
@@ -123,7 +135,7 @@ public final class Main {
             }
         }
 
-        return new Options(logoId, noColor, style, showBars, showPalette, showHelp, listLogos, listAllEthernets, listVirtualDisks, listVirtualGpus);
+        return new Options(logoId, noColor, style, showBars, showPalette, showHelp, listLogos, listAllEthernets, listVirtualDisks, listVirtualGpus, listSubvolumes, hideLocalIps, showVer);
     }
 
     private static Style loadDefaultStyle() {
@@ -131,6 +143,7 @@ public final class Main {
             if (in != null) {
                 final Properties props = new Properties();
                 props.load(in);
+                in.close();
                 final String val = props.getProperty("default.style", "classic").trim().toLowerCase();
                 if (val.equals("boxed")) {
                     return Style.BOXED;
@@ -142,7 +155,7 @@ public final class Main {
     }
 
     private static void printHelp() {
-        System.out.println("""
+        IO.println("""
                 fastjava-fetch - Cross-platform system info viewer (Windows & Linux)
 
                 Usage:
@@ -160,6 +173,8 @@ public final class Main {
                   --list-all-ethernets    Show all network interfaces including virtual adapters
                   --list-virtual-disks    Show virtual and container disks (hidden by default)
                   --list-virtual-gpus     Show virtual and software GPUs (hidden by default)
+                  --list-subvolumes       Show duplicate filesystem subvolumes (hidden by default)
+                  --hide-local-ips        Hides local IPs, good for all the paranoid people out there (me included)
                   -h, --help              Show this help message
                 """);
     }

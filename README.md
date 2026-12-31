@@ -208,25 +208,28 @@ function fastjava { java -jar "C:\path\to\fastjava-fetch\target\fastjava-fetch.j
 .run/                                   # Shared IntelliJ IDEA build & run configs
 src/
 ├── main/
-│   ├── java/com/evilboi/fastjavafetch/
-│   │   ├── Main.java                   # CLI parser, default style loader, entry point
-│   │   ├── collector/
-│   │   │   └── SystemCollector.java    # Cross-platform spec collection via OSHI + OS probes
-│   │   ├── logo/
-│   │   │   └── LogoRegistry.java       # Built-in ASCII logos and /etc/os-release detection
-│   │   ├── model/
-│   │   │   ├── InfoLine.java           # Key/value/group/meter record
-│   │   │   └── Logo.java               # Logo definition record
-│   │   ├── render/
-│   │   │   ├── Ansi.java               # ANSI helpers and visible-width calculation
-│   │   │   └── FastFetchRenderer.java  # Classic and boxed side-by-side renderer
-│   │   └── util/
-│   │       ├── FormatUtil.java         # Bytes, uptime, frequency, and command helpers
-│   │       └── WindowsConsole.java     # Windows VT100/UTF-8 console setup via JNA
+│   ├── java/
+│   │   ├── com/evilboi/fastjavafetch/
+│   │   │   ├── Main.java                   # CLI parser, default style loader, entry point
+│   │   │   ├── collector/
+│   │   │   │   └── SystemCollector.java    # Cross-platform spec collection via OSHI + OS probes
+│   │   │   ├── logo/
+│   │   │   │   └── LogoRegistry.java       # Built-in ASCII logos and /etc/os-release detection
+│   │   │   ├── model/
+│   │   │   │   ├── InfoLine.java           # Key/value/group/meter record
+│   │   │   │   └── Logo.java               # Logo definition record
+│   │   │   ├── render/
+│   │   │   │   ├── Ansi.java               # ANSI helpers and visible-width calculation
+│   │   │   │   └── FastFetchRenderer.java  # Classic and boxed side-by-side renderer
+│   │   │   └── util/
+│   │   │       ├── FormatUtil.java         # Bytes, uptime, frequency, and command helpers
+│   │   │       └── WindowsConsole.java     # Windows VT100/UTF-8 console setup via JNA
+│   │   └── de/kizzyjune/
+│   │       └── DetectVm.java               # Virtual machine manufacturer detection
 │   └── resources/
 │       └── fastfetch.properties        # Maven-filtered default style property
 └── test/java/com/evilboi/fastjavafetch/
-    └── FastFetchTest.java              # Unit tests for formatting, ANSI, logos, and renderer
+    └── FastFetchTest.java              # Unit tests for formatting, rendering, logos, EDID, and hardware filters
 ```
 
 ---
@@ -241,3 +244,6 @@ src/
 The com.evilboi.fastjavafetch is mostly ai if kizzy june did something there
 
 The de.kizzyjune is human (i think) :thumbsup: and in test (i think)
+
+### Recommended ide
+<img src="https://img.shields.io/badge/IntelliJ_IDEA-000000.svg?style=for-the-badge&logo=intellij-idea&logoColor=white" />

@@ -189,9 +189,7 @@ public final class SystemCollector {
 
         lines.add(new InfoLine("Is virtual machine", DetectVm.isVm() ? "Yes" : "No", "extra"));
 
-        if (os.getFamily().toLowerCase(Locale.ROOT).contains("windows")) {
-            lines.add(new InfoLine("Is Windows PE", Advapi32Util.registryKeyExists(WinReg.HKEY_LOCAL_MACHINE, "SYSTEM\\CurrentControlSet\\Control\\MiniNT") ? "Yes" : "No", "extra"));
-        }
+        if (os.getFamily().toLowerCase(Locale.ROOT).contains("windows")) lines.add(new InfoLine("Is Windows PE", Advapi32Util.registryKeyExists(WinReg.HKEY_LOCAL_MACHINE, "SYSTEM\\CurrentControlSet\\Control\\MiniNT") ? "Yes" : "No", "extra"));
 
         return new CollectedSystem(title, lines);
     }

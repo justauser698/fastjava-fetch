@@ -1,7 +1,7 @@
-package org.example.fastfetch.logo;
+package com.evilboi.fastjavafetch.logo;
 
-import org.example.fastfetch.model.Logo;
-import org.example.fastfetch.render.Ansi;
+import com.evilboi.fastjavafetch.model.Logo;
+import com.evilboi.fastjavafetch.render.Ansi;
 
 import java.io.IOException;
 import java.nio.file.Files;
@@ -20,7 +20,7 @@ public final class LogoRegistry {
     static {
         register(new Logo(
                 "windows",
-                "Windows 11/10",
+                "Windows 11",
                 Ansi.WIN_BLUE,
                 Ansi.BRIGHT_BLUE,
                 Ansi.BRIGHT_CYAN,
@@ -40,6 +40,61 @@ public final class LogoRegistry {
                         "╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱  ╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱",
                         "╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱  ╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱",
                         "╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱  ╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱"
+                )
+        ));
+
+        register(new Logo(
+                "windows10",
+                "Windows 10",
+                Ansi.WIN10_BLUE,
+                Ansi.BRIGHT_CYAN,
+                Ansi.BRIGHT_CYAN,
+                List.of(
+                        "                                ..,",
+                        "                    ....,,:;+ccllll",
+                        "      ...,,+:;  cllllllllllllllllll",
+                        ",cclllllllllll  lllllllllllllllllll",
+                        "llllllllllllll  lllllllllllllllllll",
+                        "llllllllllllll  lllllllllllllllllll",
+                        "llllllllllllll  lllllllllllllllllll",
+                        "llllllllllllll  lllllllllllllllllll",
+                        "llllllllllllll  lllllllllllllllllll",
+                        "                                   ",
+                        "llllllllllllll  lllllllllllllllllll",
+                        "llllllllllllll  lllllllllllllllllll",
+                        "llllllllllllll  lllllllllllllllllll",
+                        "llllllllllllll  lllllllllllllllllll",
+                        "llllllllllllll  lllllllllllllllllll",
+                        "`'ccllllllllll  lllllllllllllllllll",
+                        "      ```''*:;  :ccllllllllllllllll",
+                        "                    ````''*::ccllll",
+                        "                                ``'"
+                )
+        ));
+
+        register(new Logo(
+                "windows7",
+                "Windows 7",
+                Ansi.WIN7_BLUE,
+                Ansi.BRIGHT_CYAN,
+                Ansi.WIN7_BLUE,
+                List.of(
+                        "        ,.=:!!t3Z3z.,                 ",
+                        "       :tt:::tt333EE3                 ",
+                        "       Et:::ztt33EEEL @Ee.,      ..,  ",
+                        "      ;tt:::tt333EE7 ;EEEEEEttttt33#  ",
+                        "     :Et:::zt333EEQ. $EEEEEttttt33QL  ",
+                        "     it::::tt333EEF @EEEEEEttttt33F   ",
+                        "    ;3=*^```\"*4EEV :EEEEEEttttt33@.   ",
+                        "    ,.=::::!t=., ` @EEEEEEtttz33QF    ",
+                        "   ;::::::::zt33)   \"4EEEtttji3P*     ",
+                        "  :t::::::::tt33.:Z3z..  `` ,..g.     ",
+                        "  i::::::::zt33F AEEEtttt::::ztF      ",
+                        " ;:::::::::t33V ;EEEttttt::::t3       ",
+                        " E::::::::zt33L @EEEtttt::::z3F       ",
+                        "{3=*^```\"*4E3) ;EEEtttt:::::tZ`       ",
+                        "             ` :EEEEtttt::::z7        ",
+                        "                 \"VEzjt:;;z>*`        "
                 )
         ));
 
@@ -99,6 +154,35 @@ public final class LogoRegistry {
                         "         .:ooooooolc:. .ooooooooooo'",
                         "           .':loooooo;  ,oooooooooc",
                         "               ..';::c'  .;loooo:'"
+                )
+        ));
+
+        register(new Logo(
+                "mint",
+                "Linux Mint",
+                Ansi.MINT_GREEN,
+                Ansi.BRIGHT_GREEN,
+                Ansi.MINT_GREEN,
+                List.of(
+                        "             ...-::::::-...             ",
+                        "          .-MMMMMMMMMMMMMMMM-.          ",
+                        "      .-MMMM`..-::::::::-..`MMMM-.      ",
+                        "    .:MMMM.:MMMMMMMMMMMMMMMM:.MMMM:.    ",
+                        "  .-MMM-MM--MMMMMMMMMMMMMMMM--MM-MMM-.  ",
+                        " `:MMM:MM`  :MM:..----::----..:MM:MMM:` ",
+                        " :MMM:MMM`  :MM:`     ..     `:MMM:MMM: ",
+                        ".MMM.MMMM`  :MM.  -MM.  .MM-  `MMMM.MMM.",
+                        ":MMM:MMMM`  :MM.  -MM-  -MM-  `MMMM:MMM:",
+                        ":MMM:MMMM`  :MM.  -MM-  -MM-  `MMMM:MMM:",
+                        ":MMM:MMMM`  :MM.  -MM-  -MM-  `MMMM:MMM:",
+                        ".MMM.MMMM`  :MM.  -MM-  -MM-  `MMMM.MMM.",
+                        " :MMM:MMM`  :MM:..:MM:..:MM:..:MMM:MMM: ",
+                        " `:MMM:MM`                    :MM:MMM:` ",
+                        "  .-MMM-MM--..::::::::::::..--MM-MMM-.  ",
+                        "    .:MMMM.:MMMMMMMMMMMMMMMM:.MMMM:.    ",
+                        "      .-MMMM`..-::::::::-..`MMMM-.      ",
+                        "          .-MMMMMMMMMMMMMMMM-.          ",
+                        "             ...-::::::-...             "
                 )
         ));
 
@@ -184,7 +268,7 @@ public final class LogoRegistry {
     private LogoRegistry() {
     }
 
-    private static void register(Logo logo) {
+    private static void register(final Logo logo) {
         LOGOS.put(logo.id(), logo);
     }
 
@@ -192,7 +276,7 @@ public final class LogoRegistry {
         return List.copyOf(LOGOS.values());
     }
 
-    public static Logo get(String requestedId) {
+    public static Logo get(final String requestedId) {
         if (requestedId == null || requestedId.isBlank() || requestedId.equalsIgnoreCase("auto")) {
             return detectLogo();
         }
@@ -200,55 +284,85 @@ public final class LogoRegistry {
         if (key.equals("none")) {
             return null;
         }
+        key = switch (key) {
+            case "win10", "windows-10", "windows_10", "windows 10" -> "windows10";
+            case "win7", "windows-7", "windows_7", "windows 7" -> "windows7";
+            case "win11", "windows11", "windows-11", "windows_11", "windows 11" -> "windows";
+            case "linuxmint", "linux-mint", "linux_mint", "linux mint", "lmde" -> "mint";
+            default -> key;
+        };
         return LOGOS.getOrDefault(key, detectLogo());
     }
 
-    public static Logo detectLogo() {
-        String osName = System.getProperty("os.name", "").toLowerCase(Locale.ROOT);
-        if (osName.contains("win")) {
+    public static Logo detectWindowsLogo(final String osName) {
+        final String lower = osName == null ? "" : osName.toLowerCase(Locale.ROOT);
+        if (lower.contains("windows 11") || lower.contains("win11")) {
             return LOGOS.get("windows");
         }
+        if (lower.contains("windows 10") || lower.contains("windows 8") || lower.contains("win10")) {
+            return LOGOS.get("windows10");
+        }
+        if (lower.contains("windows 7") || lower.contains("win7")
+                || lower.contains("windows vista") || lower.contains("windows xp")) {
+            return LOGOS.get("windows7");
+        }
+        return LOGOS.get("windows");
+    }
+
+    public static Logo detectLogo() {
+        final String osName = System.getProperty("os.name", "").toLowerCase(Locale.ROOT);
+        if (osName.contains("win")) {
+            return detectWindowsLogo(osName);
+        }
         if (osName.contains("linux")) {
-            Map<String, String> osRelease = readOsRelease();
-            String combined = (osRelease.getOrDefault("ID", "") + " "
-                    + osRelease.getOrDefault("ID_LIKE", "") + " "
-                    + osRelease.getOrDefault("PRETTY_NAME", "")).toLowerCase(Locale.ROOT);
-            if (combined.contains("arch") || combined.contains("manjaro") || combined.contains("endeavour")) {
-                return LOGOS.get("arch");
-            }
-            if (combined.contains("ubuntu") || combined.contains("mint") || combined.contains("pop")) {
-                return LOGOS.get("ubuntu");
-            }
-            if (combined.contains("debian")) {
-                return LOGOS.get("debian");
-            }
-            if (combined.contains("fedora") || combined.contains("rhel") || combined.contains("centos")) {
-                return LOGOS.get("fedora");
-            }
+            return detectLinuxLogo(readOsRelease());
+        }
+        return LOGOS.get("linux");
+    }
+
+    public static Logo detectLinuxLogo(final Map<String, String> osRelease) {
+        final Map<String, String> safe = osRelease == null ? Map.of() : osRelease;
+        final String combined = (safe.getOrDefault("ID", "") + " "
+                + safe.getOrDefault("ID_LIKE", "") + " "
+                + safe.getOrDefault("PRETTY_NAME", "")).toLowerCase(Locale.ROOT);
+        if (combined.contains("mint") || combined.contains("lmde")) {
+            return LOGOS.get("mint");
+        }
+        if (combined.contains("arch") || combined.contains("manjaro") || combined.contains("endeavour")) {
+            return LOGOS.get("arch");
+        }
+        if (combined.contains("ubuntu") || combined.contains("pop")) {
+            return LOGOS.get("ubuntu");
+        }
+        if (combined.contains("debian")) {
+            return LOGOS.get("debian");
+        }
+        if (combined.contains("fedora") || combined.contains("rhel") || combined.contains("centos")) {
+            return LOGOS.get("fedora");
         }
         return LOGOS.get("linux");
     }
 
     public static Map<String, String> readOsRelease() {
-        Map<String, String> map = new LinkedHashMap<>();
-        Path path = Path.of("/etc/os-release");
+        final Map<String, String> map = new LinkedHashMap<>();
+        final Path path = Path.of("/etc/os-release");
         if (!Files.isReadable(path)) {
             return map;
         }
         try {
-            for (String line : Files.readAllLines(path)) {
-                int idx = line.indexOf('=');
+            for (final String line : Files.readAllLines(path)) {
+                final int idx = line.indexOf('=');
                 if (idx <= 0 || line.startsWith("#")) {
                     continue;
                 }
-                String k = line.substring(0, idx).trim();
+                final String k = line.substring(0, idx).trim();
                 String v = line.substring(idx + 1).trim();
                 if (v.length() >= 2 && v.startsWith("\"") && v.endsWith("\"")) {
                     v = v.substring(1, v.length() - 1);
                 }
                 map.put(k, v);
             }
-        } catch (IOException ignored) {
+        } catch (final IOException ignored) {
         }
         return map;
     }

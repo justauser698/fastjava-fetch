@@ -243,7 +243,7 @@ src/
 ## This was made by humans and ai
 The com.evilboi.fastjavafetch is mostly ai if kizzy june did something there
 
-The de.kizzyjune is human (i think) :thumbsup: and in test (i think)
+The de.kizzyjune is human (i think) :thumbsup:
 
 ### Recommended ide
 <img src="https://img.shields.io/badge/IntelliJ_IDEA-000000.svg?style=for-the-badge&logo=intellij-idea&logoColor=white" />

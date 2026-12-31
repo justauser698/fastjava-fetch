@@ -204,3 +204,6 @@ src/
 - [oshi-core](https://github.com/oshi/oshi) — Cross-platform OS and hardware information library
 - [slf4j-nop](https://www.slf4j.org/) — Keeps terminal output clean of logger warnings
 - [JUnit 5](https://junit.org/junit5/) — Unit testing
+
+## This was made by ai
+The readme the code etc
